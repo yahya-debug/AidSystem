@@ -13,7 +13,7 @@ public class Family extends Beneficiary {
 		this.membersCount = membersCount;
 	}
 	@Override
-	String getType() {
+	public String getType() {
 		return "Family";
 	}
 	@Override

@@ -5,7 +5,7 @@ import java.io.Serializable;
 public abstract class Beneficiary implements Comparable<Beneficiary>, Serializable {
 	private long id;
 	private String name, city;
-	abstract String getType();
+	public abstract String getType();
 	
 	public Beneficiary(long id, String name, String city) {
 		if (name == null || name.isBlank() || city == null || city.isBlank()) throw new IllegalArgumentException("Enter a valid inputs");

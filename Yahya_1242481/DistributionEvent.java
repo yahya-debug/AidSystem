@@ -30,6 +30,27 @@ public class DistributionEvent implements Serializable {
 	public void setDate(GregorianCalendar date) {
 		this.date = date;
 	}
+    public long getId() {
+        return beneficiary.getId();
+    }
+    public long getCode() {
+        return item.getCode();
+    }
+    public String getName() {
+        return beneficiary.getName();
+    }
+    public String getType() {
+        return beneficiary.getType();
+    }
+    public String getCity() {
+        return beneficiary.getCity();
+    }
+    public String getCategory() {
+        return item.getCategory();
+    }
+    public String getDescription() {
+        return item.getDescription();
+    }
 	@Override
 	public String toString() {
 		// TODO Auto-generated method stub

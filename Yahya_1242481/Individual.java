@@ -16,7 +16,7 @@ public class Individual extends Beneficiary {
 		else return 0;
 	}
 	@Override
-	String getType() {
+	public String getType() {
 		return "Individual";
 	}
 	@Override

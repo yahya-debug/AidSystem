@@ -7,7 +7,7 @@ public class FoodPackage extends AidItem {
 	}
 
 	@Override
-	String getCategory() {
+	public String getCategory() {
 		return "FoodPackage";
 	}
 	

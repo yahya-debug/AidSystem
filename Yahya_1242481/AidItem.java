@@ -5,7 +5,7 @@ import java.io.Serializable;
 public abstract class AidItem implements Serializable {
 	private long code;
 	private String description;
-	abstract String getCategory();
+	public abstract String getCategory();
 	public AidItem(long code, String description) {
 		setCode(code);
 		setDescription(description);

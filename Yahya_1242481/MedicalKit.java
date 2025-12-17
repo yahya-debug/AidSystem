@@ -7,7 +7,7 @@ public class MedicalKit extends AidItem {
 	}
 
 	@Override
-	String getCategory() {
+	public String getCategory() {
 		return "MedicalKit";
 	}
 }

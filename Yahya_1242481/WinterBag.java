@@ -7,7 +7,7 @@ public class WinterBag extends AidItem {
 	}
 
 	@Override
-	String getCategory() {
+	public String getCategory() {
 		return "WinterBag";
 	}
 }

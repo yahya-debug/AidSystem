@@ -15,29 +15,31 @@ public class Main extends Application {
     @Override
     public void start(Stage primaryStage) {
         try {
-
+            AidManager am = new AidManager();
             BorderPane root = new BorderPane();
             Top t = new Top();
             root.setTop(t.getTop());
             root.setBottom(Bottom());
             Scene scene = new Scene(root,400,400);
             root.setBackground(new Background(new BackgroundFill(Color.rgb(244, 244, 235),null,null)));
-//            root.setCenter(new Dashboard().getDash());
-            try {
-                root.setCenter(new BeneficiaryScreen().getSP());
-            } catch (DuplicateRegistrationException ex) {
-                throw new RuntimeException(ex);
-            } catch (CityNotServedException ex) {
-                throw new RuntimeException(ex);
-            }
+            root.setCenter(new Dashboard(am).getDash());
+            t.getMB().getDash().setOnAction(e -> {
+                root.setCenter(new Dashboard(am).getDash());
+            });
             t.getMB().getB().setOnAction(e -> {
-                try {
-                    root.setCenter(new StackPane(new BeneficiaryScreen().getSP()));
-                } catch (DuplicateRegistrationException ex) {
-                    throw new RuntimeException(ex);
-                } catch (CityNotServedException ex) {
-                    throw new RuntimeException(ex);
-                }
+                root.setCenter(new StackPane(new BeneficiaryScreen(am).getSP()));
+            });
+            t.getMB().getAI().setOnAction(e -> {
+                root.setCenter(new StackPane(new AidItemScreen(am).getSP()));
+            });
+            t.getMB().getD().setOnAction(e -> {
+                root.setCenter(new DistributionScreen(am).getSP());
+            });
+            t.getMB().getSr().setOnAction(e -> {
+                root.setCenter(new StatisticsRepo(am).getVB());
+            });
+            t.getMB().getFo().setOnAction(e -> {
+                root.setCenter(new FileOper(am).getSP());
             });
 //            scene.getStylesheets().add(getClass().getResource("application.css").toExternalForm());
             primaryStage.setScene(scene);

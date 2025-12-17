@@ -7,7 +7,7 @@ public class EmergencyKit extends AidItem {
 	}
 
 	@Override
-	String getCategory() {
+	public String getCategory() {
 		return "EmergencyKit";
 	}
 	

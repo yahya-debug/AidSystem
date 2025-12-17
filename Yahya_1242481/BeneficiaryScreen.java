@@ -16,20 +16,18 @@ import javafx.scene.text.TextAlignment;
 public class BeneficiaryScreen {
     private SplitPane SP;
     private TableView beneficiaryTable;
-    private BorderPane BP, Register, Search;
     private TableColumn<Beneficiary, Long> ID;
     private TableColumn<Beneficiary, String> name, city, type;
     private Label specifiedL = gridLabel("Number Of Family Members: ");
     private TextField specifiedT = gridTextField("Number of Family Members");
-    AidManager am = new AidManager();
-    public BeneficiaryScreen() throws DuplicateRegistrationException, CityNotServedException {
+    private AidManager am;
+    public BeneficiaryScreen(AidManager am) {
+        this.am = am;
         SP = new SplitPane();
-        BP = new BorderPane();
-        am.addBeneficiary(new Family(1, "yahyya", "Gaza", 3));
+//        am.addBeneficiary(new Family(1, "yahyya", "Gaza", 3));
         SP.getItems().addAll(Left(am.getB()), Right());
-        SP.setDividerPositions(0.8);
-        Register = new BorderPane();
-        Search = new BorderPane();
+        SP.setDividerPositions(0.66);
+        SP.setBackground(new Background(new BackgroundFill(Color.rgb(244, 244, 235),null,null)));
     }
     public VBox Left(ObservableList<Beneficiary> list) {
         VBox vb  = new VBox(15);
@@ -45,7 +43,9 @@ public class BeneficiaryScreen {
         name.setCellValueFactory(new PropertyValueFactory<>("name"));
         city = new TableColumn<>("City");
         city.setCellValueFactory(new PropertyValueFactory<>("city"));
-        beneficiaryTable.getColumns().addAll(ID, name, city);
+        type = new TableColumn<>("Type");
+        type.setCellValueFactory(new PropertyValueFactory<>("type"));
+        beneficiaryTable.getColumns().addAll(ID, name, city, type);
         beneficiaryTable.setItems(list);
         beneficiaryTable.setFocusTraversable(false);
         beneficiaryTable.setOnMouseClicked(new EV());
@@ -56,8 +56,7 @@ public class BeneficiaryScreen {
     public VBox Right() {
         VBox vb = new VBox(15);
         vb.setPadding(new Insets(10));
-        vb.setPadding(new Insets(10));
-        vb.getChildren().addAll(seacrh(), Register());
+        vb.getChildren().addAll(Register(), seacrh());
         return vb;
     }
     public VBox Register() {
@@ -125,14 +124,23 @@ public class BeneficiaryScreen {
         add.setOnAction(e->{
             try {
                 if (f.isSelected()) {
+                    if (id.getText().trim().isEmpty() || name.getText().trim().isEmpty() || city.getText().trim().isEmpty() || specifiedT.getText().trim().isEmpty()) {
+                        new Alert(Alert.AlertType.ERROR, "Please fill all the fields", ButtonType.OK).show();
+                        return;
+                    }
                     am.addBeneficiary(new Family(Long.parseLong(id.getText()), name.getText(), city.getText(), Integer.parseInt(specifiedT.getText())));
                 } else if (i.isSelected()) {
                     am.addBeneficiary(new Individual(Long.parseLong(id.getText()), name.getText(), city.getText(), specifiedT.getText()));
                 }
             } catch (DuplicateRegistrationException ex) {
-                throw new RuntimeException(ex);
+                new Alert(Alert.AlertType.ERROR, "Duplicate Registration ID", ButtonType.OK).showAndWait();
+                return;
             } catch (CityNotServedException ex) {
-                throw new RuntimeException(ex);
+                new Alert(Alert.AlertType.ERROR, "City Not Served", ButtonType.OK).showAndWait();
+                return;
+            } catch (NumberFormatException ex) {
+                new Alert(Alert.AlertType.ERROR, "Number Format Error", ButtonType.OK).show();
+                return;
             }
         });
         clear.setOnAction(e->{
@@ -157,46 +165,54 @@ public class BeneficiaryScreen {
         Button btn = new Button("Search");
         btn.setBackground(new Background(new BackgroundFill(Color.ORCHID, new  CornerRadii(5), null)));
         btn.setPadding(new  Insets(8));
-        btn.setFont(new Font("Arial Rounded MT Bold", 15));
+//        btn.setFont(new Font("Arial Rounded MT Bold", 15));
         BorderPane center = new BorderPane();
         center.setRight(btn);
         VBox vb = new VBox(15, tf, center);
         box.getChildren().addAll(title, vb);
         StackPane babybox = new StackPane();
         btn.setOnAction(e -> {
-            Beneficiary B = am.findBeneficiary(Long.parseLong(tf.getText()));
-            babybox.getChildren().clear();
-            if (B == null) {
-                StackPane sp = new StackPane();
-                sp.setPadding(new  Insets(10));
-                sp.setBackground(new Background(new BackgroundFill(Color.ORCHID, new  CornerRadii(5), null)));
-                sp.getChildren().add(gridLabel("Beneficiary not Found"));
-                babybox.getChildren().add(sp);
+            if (tf.getText().trim().isEmpty()) {
+                new  Alert(Alert.AlertType.ERROR, "Empty Field", ButtonType.OK).show();
+            }
+            try {
+                Beneficiary B = am.findBeneficiary(Long.parseLong(tf.getText()));
+                babybox.getChildren().clear();
+                if (B == null) {
+                    StackPane sp = new StackPane();
+                    sp.setPadding(new  Insets(10));
+                    sp.setBackground(new Background(new BackgroundFill(Color.ORCHID, new  CornerRadii(5), null)));
+                    sp.getChildren().add(gridLabel("Beneficiary not Found"));
+                    babybox.getChildren().add(sp);
+                    box.getChildren().add(babybox);
+                    return;
+                }
+                GridPane gp = new GridPane();
+                gp.setPadding(new Insets(10));
+                gp.setBackground(new Background(new BackgroundFill(Color.ORCHID, new  CornerRadii(5), null)));
+                gp.setVgap(7);
+                gp.setHgap(7);
+                gp.add(gridLabel("Beneficiary ID: "), 0, 0);
+                gp.add(gridText(String.valueOf(B.getId())), 1, 0);
+                gp.add(gridLabel("Beneficiary Name: "), 0, 1);
+                gp.add(gridText(B.getName()), 1, 1);
+                gp.add(gridLabel("Beneficiary City: "), 0, 2);
+                gp.add(gridText((B.getCity())), 1, 2);
+                gp.add(gridLabel("Beneficiary Type: "), 0, 3);
+                gp.add(gridText(B.getType()), 1, 3);
+                if (B instanceof Family) {
+                    gp.add(gridLabel("Number Of Family Members: "), 0, 4);
+                    gp.add(gridText(String.valueOf(((Family)B).getMembersCount())), 1, 4);
+                } else {
+                    gp.add(gridLabel("Individual Status: "), 0, 4);
+                    gp.add(gridText(((Individual)B).getStatus()), 1, 4);
+                }
+                babybox.getChildren().addAll(gp);
                 box.getChildren().add(babybox);
+            } catch (NumberFormatException ex) {
+                new Alert(Alert.AlertType.ERROR, "Invalid ID", ButtonType.OK).show();
                 return;
             }
-            GridPane gp = new GridPane();
-            gp.setPadding(new Insets(10));
-            gp.setBackground(new Background(new BackgroundFill(Color.ORCHID, new  CornerRadii(5), null)));
-            gp.setVgap(7);
-            gp.setHgap(7);
-            gp.add(gridLabel("Beneficiary ID: "), 0, 0);
-            gp.add(gridText(String.valueOf(B.getId())), 1, 0);
-            gp.add(gridLabel("Beneficiary Name: "), 0, 1);
-            gp.add(gridText(B.getName()), 1, 1);
-            gp.add(gridLabel("Beneficiary City: "), 0, 2);
-            gp.add(gridText((B.getCity())), 1, 2);
-            gp.add(gridLabel("Beneficiary Type: "), 0, 3);
-            gp.add(gridText(B.getType()), 1, 3);
-            if (B instanceof Family) {
-                gp.add(gridLabel("Number Of Family Members: "), 0, 4);
-                gp.add(gridText(String.valueOf(((Family)B).getMembersCount())), 1, 4);
-            } else {
-                gp.add(gridLabel("Individual Status: "), 0, 4);
-                gp.add(gridText(((Individual)B).getStatus()), 1, 4);
-            }
-            babybox.getChildren().addAll(gp);
-            box.getChildren().add(babybox);
         });
         return box;
     }

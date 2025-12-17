@@ -69,12 +69,19 @@ public class AidManager implements FileOperations, Serializable {
 		return null;
 	}
 	public void addDistributionEvent(long ic /*item code*/, long id, GregorianCalendar date) throws ItemNotFoundException {
-		if (findAidItem(ic) == null || findBeneficiary(id) == null) throw new ItemNotFoundException("Item not fond");
+		if (findAidItem(ic) == null || findBeneficiary(id) == null)
+            throw new ItemNotFoundException("Item not fond");
 		D.add(new DistributionEvent(findAidItem(ic), findBeneficiary(id), date));
 	}
 	
 	// Number of families served in specific city
-	public int NoF_City(String city) {
+	public int NoF_City(String city) throws CityNotServedException {
+        // sc = served city
+        boolean sc = false;
+        for (String s:CL)
+            if (city.equalsIgnoreCase(s))
+                sc = true;
+        if (!sc) throw new CityNotServedException("City is not served");
 		// SF -> Served Families
 		// Store in array instead of just counting to avoid recounting the same served family
 		ArrayList<Long> SF = new ArrayList<>();
@@ -109,9 +116,9 @@ public class AidManager implements FileOperations, Serializable {
 		return ItemsCount;
 	}
 	// Beneficiaries served between two given dates
-	public ArrayList<Beneficiary> BS_D(GregorianCalendar s /*start*/, GregorianCalendar e /*end*/) {
+	public ObservableList<Beneficiary> BS_D(GregorianCalendar s /*start*/, GregorianCalendar e /*end*/) {
 		// Create result array list which stores the beneficiaries;
-		ArrayList<Beneficiary> res = new ArrayList<Beneficiary>();
+		ObservableList<Beneficiary> res = FXCollections.observableArrayList();
 		for (DistributionEvent de:D) {
 			// date of served beneficiary
 			GregorianCalendar date = de.getDate();
@@ -119,11 +126,15 @@ public class AidManager implements FileOperations, Serializable {
 			Beneficiary be = de.getBeneficiary();
 			if (!date.before(s) && !date.after(e)) {
 				// avoid duplicates
+                boolean bool = true;
 				for (Beneficiary b:res)
-					if (!b.equals(be))
-						res.add(be);
+					if (b.equals(be))
+						bool = false;
+                if (bool)
+                    res.add(be);
 			}
 		}
+        System.out.println(D);
 		return res;
 	}
 	// Most Served City
@@ -228,18 +239,18 @@ public class AidManager implements FileOperations, Serializable {
 	public void SaveB() throws IOException {
 		// TODO Auto-generated method stub
 		try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream("file.bin"))) {
-            out.writeObject(B);
-            out.writeObject(AI);
-            out.writeObject(D);
+            out.writeObject(new ArrayList<>(B));
+            out.writeObject(new ArrayList<>(AI));
+            out.writeObject(new ArrayList<>(D));
         }
 	}
 	@Override
 	public void LoadB() throws IOException, ClassNotFoundException {
 		// TODO Auto-generated method stub
 		try (ObjectInputStream in = new ObjectInputStream(new FileInputStream("file.bin"))) {
-            B = (ObservableList) in.readObject();
-            AI = (ObservableList) in.readObject();
-            D = (ObservableList) in.readObject();
+            B = FXCollections.observableArrayList((ArrayList<Beneficiary>)in.readObject());
+            AI = FXCollections.observableArrayList((ArrayList<AidItem>)in.readObject());
+            D = FXCollections.observableArrayList((ArrayList<DistributionEvent>)in.readObject());
         }
 	}
 }

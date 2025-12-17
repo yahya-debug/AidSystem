@@ -11,8 +11,9 @@ import javafx.scene.text.Text;
 public class Dashboard {
     private GridPane gp;
     private BorderPane Dash, n_b, n_ai, n_d, MSC; // number of beneficiaries, aid items, and distributions; Most served city.
-    AidManager am = new AidManager();
-    Dashboard() {
+    private AidManager am;
+    Dashboard(AidManager am) {
+        this.am = am;
         Dash = new BorderPane();
         Dash.setTop(Top());
         Dash.setCenter(Center());
